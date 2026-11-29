@@ -1,0 +1,14 @@
+{
+  "name": "ARURA - AI Assistant",
+  "description": "A futuristic, animated AI chat assistant named ARURA. Expert in building websites, apps, and generating code.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "display-capture",
+    "bluetooth",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

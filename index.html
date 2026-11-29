@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>ARURA AI</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,700;1,400;1,700&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      // Fix for "Cannot set property fetch of #<Window> which has only a getter"
+      try {
+        if (window.fetch) {
+           const originalFetch = window.fetch;
+           Object.defineProperty(window, 'fetch', {
+             configurable: true,
+             enumerable: true,
+             get: function() { return originalFetch; },
+             set: function(v) { console.warn('Intercepted fetch reassignment', v); }
+           });
+        }
+      } catch (e) {
+        console.warn('Failed to patch fetch:', e);
+      }
+
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Rajdhani', 'Kantumruy Pro', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+            },
+            fontWeight: {
+              normal: '500',
+              medium: '600',
+              semibold: '700',
+              bold: '800',
+            },
+            colors: {
+              arura: {
+                cyan: 'var(--arura-cyan, #00f3ff)',
+                dark: 'var(--arura-dark, #050a14)',
+                panel: 'var(--arura-panel, rgba(10, 20, 40, 0.7))',
+                accent: 'var(--arura-accent, #7000ff)'
+              }
+            },
+            animation: {
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'glow': 'glow 3s ease-in-out infinite alternate',
+              'float': 'float 8s ease-in-out infinite',
+              'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+              'ping-slow': 'ping 3s cubic-bezier(0, 0, 0.2, 1) infinite',
+              'gradient-xy': 'gradient-xy 20s ease infinite',
+            },
+            keyframes: {
+              glow: {
+                '0%': { boxShadow: '0 0 5px var(--arura-cyan, #00f3ff), 0 0 10px var(--arura-cyan, #00f3ff)' },
+                '100%': { boxShadow: '0 0 10px var(--arura-cyan, #00f3ff), 0 0 15px var(--arura-accent, #7000ff)' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-10px)' },
+              },
+              shake: {
+                '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                '20%, 80%': { transform: 'translate3d(1px, 0, 0)' },
+                '30%, 50%, 70%': { transform: 'translate3d(-2px, 0, 0)' },
+                '40%, 60%': { transform: 'translate3d(2px, 0, 0)' }
+              },
+              'gradient-xy': {
+                '0%, 100%': {
+                    'background-size': '200% 200%',
+                    'background-position': '0% 50%'
+                },
+                '50%': {
+                    'background-size': '200% 200%',
+                    'background-position': '100% 50%'
+                }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      @keyframes spin-border {
+        from { transform: rotate(0deg) translate(-50%, -50%); }
+        to { transform: rotate(360deg) translate(-50%, -50%); }
+      }
+
+      .running-border-box {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .running-border-box::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300%;
+        height: 300%;
+        background: conic-gradient(white, magenta, yellow, cyan, lime, red, purple, white);
+        transform-origin: 0 0;
+        animation: spin-border 15s linear infinite;
+        opacity: 0.1;
+        z-index: 0;
+      }
+
+      .running-border-content {
+        position: absolute;
+        inset: 2px; /* Border thickness */
+        background-color: rgba(5, 10, 20, 0.95); /* Arura dark bg */
+        border-radius: inherit;
+        z-index: 1;
+      }
+
+      @keyframes gradient-x {
+        0%, 100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body {
+        background-color: var(--bg-primary, #000);
+        color: #fff;
+        overflow: hidden; /* App handles scrolling */
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(0, 243, 255, 0.3);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 243, 255, 0.6);
+      }
+      /* VS Code Scrollbar override */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #1e1e1e;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #424242;
+        border-radius: 0;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #4f4f4f;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
